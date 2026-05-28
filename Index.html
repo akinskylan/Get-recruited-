@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Southern Programs - Football Recruiting Tracker</title>
+  <!-- Global Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d0d14;
+      font-family: 'Barlow Condensed', sans-serif;
+      color: #e8e8f0;
+      min-height: 100vh;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1a1a28; }
+    ::-webkit-scrollbar-thumb { background: #3a3a5a; border-radius: 3px; }
+    
+    /* Layout Elements */
+    .header {
+      background: linear-gradient(135deg, #0d0d14 0%, #12121f 50%, #0d0d14 100%);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 28px 40px 22px;
+    }
+    .header-container { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .title-block { flex: 1; }
+    .stats-container { display: flex; gap: 12px; flex-wrap: wrap; }
+    .stat-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 20px;
+      min-width: 100px;
+      text-align: center;
+    }
+    .stat-val { fontSize: 28px; font-weight: 800; line-height: 1; }
+    .stat-lbl { font-size: 11px; color: #555; letter-spacing: 1px; margin-top: 3px; font-weight: 600; }
+    
+    /* Strategies Banner */
+    .strategy-banner { padding: 16px 40px; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .strategy-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+    .tip-card {
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px; padding: 14px 18px;
+      display: flex; align-items: flex-start; gap: 14px;
+      flex: 1 1 260px;
+    }
+    
+    /* Form Elements */
+    .form-section { padding: 14px 40px; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.01); }
+    .form-panel {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; background: rgba(0,0,0,0.2); padding: 20px;
+      border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);
+      margin-top: 16px;
+    }
+    .form-group { display: flex; flexDirection: column; gap: 4px; }
+    .form-group label { font-size: 11px; color: #666; font-weight: 700; text-transform: uppercase; }
+    .form-input, .form-select {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; padding: 8px 16px; color: #e8e8f0;
+      font-family: 'Barlow', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus { border-color: rgba(255,255,255,0.3); }
+    .form-select option { background: #12121f; color: #e8e8f0; }
+    
+    /* Control Row */
+    .controls-row { padding: 14px 40px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(0,0,0,0.15); }
+    .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-chip {
+      cursor: pointer; border-radius: 20px; padding: 6px 16px;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 13px;
+      font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      transition: all 0.2s; border: 1px solid #333; background: transparent; color: #888;
+    }
+    .filter-chip:hover { border-color: #666; color: #ccc; }
+    .filter-chip.active { background: #fff; color: #0d0d14; border-color: #fff; }
+    .search-input { width: 240px; }
+    
+    /* Data Table styling */
+    .table-container { padding: 20px 40px; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th {
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+      font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: #444; padding: 10px 12px; text-align: left;
+      border-bottom: 1px solid #1e1e2e; white-space: nowrap;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+    .school-row { transition: background 0.15s; cursor: pointer; }
+    .school-row:hover { background: rgba(255,255,255,0.05) !important; }
+    
+    /* Interactive Badges */
+    .badge-state { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 5px; padding: 3px 8px; font-size: 11px; font-weight: 700; color: #888; letter-spacing: 1px; }
+    .badge-div2 { background: rgba(0,180,255,0.12); border: 1px solid #00b4ff; border-radius: 5px; padding: 3px 9px; font-size: 11px; font-weight: 700; color: #00d4ff; letter-spacing: 0.3px; white-space: nowrap; }
+    .badge-div1 { background: rgba(245,166,35,0.12); border: 1px solid #f5a623; border-radius: 5px; padding: 3px 9px; font-size: 11px; font-weight: 700; color: #f5c623; letter-spacing: 0.3px; white-space: nowrap; }
+    .email-link { color: #00b4ff; text-decoration: none; font-family: 'Barlow', sans-serif; font-size: 12px; }
+    .email-link:hover { text-decoration: underline; }
+    
+    /* Buttons */
+    .action-btn {
+      background: #00c896; color: #0d0d14; border: none; border-radius: 6px;
+      padding: 8px 16px; font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 13px; letter-spacing: 0.5px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .action-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .copy-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 5px; padding: 3px 9px; cursor: pointer; font-size: 11px;
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+      color: #888; letter-spacing: 0.5px; transition: all 0.15s; white-space: nowrap;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.12); color: #ccc; border-color: rgba(255,255,255,0.25); }
+    .copy-btn.copied { background: rgba(0,200,150,0.2); color: #00c896; border-color: #00c896; }
+    
+    .status-btn-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    .status-btn {
+      cursor: pointer; border: 1px solid #222; background: transparent; border-radius: 6px;
+      padding: 4px 10px; font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; font-weight: 600; color: #444; letter-spacing: 0.5px;
+      transition: all 0.18s; white-space: nowrap;
+    }
+    .status-btn:hover { filter: brightness(1.3); transform: translateY(-1px); }
+    
+    /* Expansion row views */
+    .expand-row { display: none; background: rgba(0,180,255,0.04); border-left: 3px solid #00b4ff; }
+    .expand-inner { padding: 16px 24px; }
+    .tpl-box { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 14px 18px; font-family: 'Barlow', sans-serif; font-size: 13px; color: #ccc; line-height: 1.7; position: relative; }
+    
+    .footer { padding: 14px 40px; border-top: 1px solid rgba(255,255,255,0.04); display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: auto; }
+  </style>
+</head>
+<body>
+
+  <!-- Header Module -->
+  <div class="header">
+    <div class="header-container">
+      <div class="title-block">
+        <div style="font-size: 11px; letter-spacing: 4px; color: #00c896; font-weight: 700; margin-bottom: 6px;">◆ FOOTBALL RECRUITING TRACKER</div>
+        <h1 style="font-size: 36px; font-weight: 800; letter-spacing: 1px; line-height: 1; color: #fff;">SOUTHERN PROGRAMS</h1>
+        <div style="font-size: 14px; color: #555; margin-top: 4px; font-family: 'Barlow', sans-serif;">D-II & Small D-I · Defensive End Recruiting</div>
+      </div>
+      <div class="stats-container">
+        <div class="stat-card"><div class="stat-val" id="count-all" style="color:#fff">0</div><div class="stat-lbl">TOTAL</div></div>
+        <div class="stat-card"><div class="stat-val" id="count-offered" style="color:#f5a623">0</div><div class="stat-lbl">OFFERED</div></div>
+        <div class="stat-card"><div class="stat-val" id="count-responded" style="color:#00c896">0</div><div class="stat-lbl">RESPONDED</div></div>
+        <div class="stat-card"><div class="stat-val" id="count-ghosted" style="color:#7c5cbf">0</div><div class="stat-lbl">GHOSTED</div></div>
+        <div class="stat-card"><div class="stat-val" id="count-ignored" style="color:#ff4444">0</div><div class="stat-lbl">IGNORED</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Strategy Info Block -->
+  <div class="strategy-banner">
+    <div style="font-size: 10px; letter-spacing: 3px; color: #444; font-weight: 700; margin-bottom: 10px;">CONTACT STRATEGY</div>
+    <div class="strategy-grid">
+      <div class="tip-card" style="border: 1px solid rgba(0,200,150,0.14);">
+        <div style="font-size: 22px; line-height: 1;">✉️</div>
+        <div>
+          <div style="font-size: 12px; font-weight: 800; color: #00c896; letter-spacing: 1px; margin-bottom: 4px;">EMAIL FIRST</div>
+          <div style="font-size: 12px; color: #888; font-family: 'Barlow', sans-serif; line-height: 1.5;">Always cold contact via email. It's professional, forwardable, and creates a paper trail. Subject line: 'Prospect Inquiry – [Your Name] | D-End | Class of 2025'</div>
+        </div>
+      </div>
+      <div class="tip-card" style="border: 1px solid rgba(0,180,255,0.14);">
+        <div style="font-size: 22px; line-height: 1;">📲</div>
+        <div>
+          <div style="font-size: 12px; font-weight: 800; color: #00b4ff; letter-spacing: 1px; margin-bottom: 4px;">DM SECOND</div>
+          <div style="font-size: 12px; color: #888; font-family: 'Barlow', sans-serif; line-height: 1.5;">Twitter/X DMs hit faster for D-II coaches. Keep it to 2 sentences max with your Hudl link. Use after emailing — not instead of.</div>
+        </div>
+      </div>
+      <div class="tip-card" style="border: 1px solid rgba(255,68,68,0.14);">
+        <div style="font-size: 22px; line-height: 1;">🚫</div>
+        <div>
+          <div style="font-size: 12px; font-weight: 800; color: #ff4444; letter-spacing: 1px; margin-bottom: 4px;">NEVER COLD TEXT</div>
+          <div style="font-size: 12px; color: #888; font-family: 'Barlow', sans-serif; line-height: 1.5;">Do not text a coach who hasn't given you their number. It looks unprofessional and often gets ignored. Only text once a coach texts you first.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Entry Form Workspace -->
+  <div class="form-section">
+    <button class="action-btn" id="toggle-form-btn" onclick="toggleFormPanel()">＋ ADD NEW TARGET PROGRAM</button>
+    <form id="new-school-form" class="form-panel" onsubmit="handleFormSubmit(event)">
+      <div class="form-group"><label>School Name *</label><input type="text" id="form-school" required class="form-input" placeholder="e.g. Texas Tech"></div>
+      <div class="form-group"><label>City</label><input type="text" id="form-city" class="form-input" placeholder="e.g. Lubbock"></div>
+      <div class="form-group"><label>State (2 Letter)</label><input type="text" id="form-state" maxLength="2" class="form-input" placeholder="e.g. TX"></div>
+      <div class="form-group">
+        <label>Division tier</label>
+        <select id="form-division" class="form-select">
+          <option value="Division II">Division II</option>
+          <option value="Division I (FCS)">Division I (FCS)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Conference</label><input type="text" id="form-conference" class="form-input" placeholder="e.g. Big 12"></div>
+      <div class="form-group"><label>Coordinator Phone</label><input type="text" id="form-coordinator" class="form-input" placeholder="e.g. (806) 742-2011"></div>
+      <div class="form-group"><label>Coordinator Email</label><input type="email" id="form-email" class="form-input" placeholder="e.g. sports@ttu.edu"></div>
+      <div class="form-group"><label>Defensive End Coach</label><input type="text" id="form-dend" class="form-input" placeholder="e.g. Coach Smith"></div>
+      <div class="form-group"><label>Coach Email Target</label><input type="email" id="form-dendemail" class="form-input" placeholder="e.g. smith@ttu.edu"></div>
+      <div style="display: flex; align-items: flex-end;"><button type="submit" class="action-btn" style="width: 100%; height: 38px;">SAVE PROGRAM INTO TRACKER</button></div>
+    </form>
+  </div>
+
+  <!-- Controls Filters Row -->
+  <div class="controls-row">
+    <div class="filter-chips" id="filter-chips-container">
+      <button class="filter-chip active" onclick="setFilter('all')" id="btn-filter-all">All</button>
+      <button class="filter-chip" onclick="setFilter('none')" id="btn-filter-none">No Status</button>
+      <button class="filter-chip" onclick="setFilter('offered')" id="btn-filter-offered">Offered</button>
+      <button class="filter-chip" onclick="setFilter('responded')" id="btn-filter-responded">Responded</button>
+      <button class="filter-chip" onclick="setFilter('ghosted')" id="btn-filter-ghosted">Ghosted</button>
+      <button class="filter-chip" onclick="setFilter('ignored')" id="btn-filter-ignored">Ignored</button>
+    </div>
+    <div style="margin-left: auto;">
+      <input type="text" id="table-search" class="search-input" placeholder="Search school, state, conference…" oninput="handleSearch(this.value)">
+    </div>
+  </div>
+
+  <!-- Main Table Workspace -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>School</th><th>St</th><th>Division</th><th>Conference</th><th>📞 Coordinator</th><th>✉️ Email</th><th>🏈 D-End Coach</th><th>Coach Email</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tracker-table-body">
+        <!-- Rendered dynamically by Core JavaScript logic Below -->
+      </tbody>
+    </table>
+    <div id="empty-state" style="display:none; text-align: center; padding: 60px 20px; color: #333;">
+      <div style="font-size: 32px;">🏈</div><div style="margin-top: 12px; font-size: 14px; font-family: 'Barlow', sans-serif;">No schools match your active filters</div>
+    </div>
+  </div>
+
+  <!-- Layout Footer Info -->
+  <div class="footer">
+    <div style="font-size: 10px; color: #2a2a3a; letter-spacing: 1px; font-weight: 600;">⚠ VERIFY ALL CONTACTS DIRECTLY VIA SCHOOL ATHLETIC WEBSITES BEFORE SENDING</div>
+  </div>
+
+  <!-- Core JavaScript Program Logic -->
+  <script>
+    const STATUS_CONFIG = {
+      none: { label: "No Status", color: "#3a3a4a", text: "#888" },
+      ignored: { label: "Ignored", color: "#ff4444", text: "#fff" },
+      responded: { label: "Responded To", color: "#00c896", text: "#fff" },
+      offered: { label: "Offered", color: "#f5a623", text: "#fff" },
+      ghosted: { label: "Ghosted", color: "#7c5cbf", text: "#fff" }
+    };
+
+    let schools = [
+      { id: 1, school: "Valdosta State University", state: "GA", division: "Division II", conference: "Gulf South", city: "Valdosta", coordinator: "(229) 333-5500", email: "recruiting@valdosta.edu", dEnd: "Coach Marcus Webb", dEndEmail: "mwebb@valdosta.edu", status: "none" },
+      { id: 2, school: "Delta State University", state: "MS", division: "Division II", conference: "Gulf South", city: "Cleveland", coordinator: "(662) 846-4100", email: "athletics@deltastate.edu", dEnd: "Coach Terrence Hill", dEndEmail: "thill@deltastate.edu", status: "none" },
+      { id: 3, school: "West Georgia University", state: "GA", division: "Division II", conference: "Gulf South", city: "Carrollton", coordinator: "(678) 839-5000", email: "football@westga.edu", dEnd: "Coach DeShawn Carter", dEndEmail: "dcarter@westga.edu", status: "none" },
+      { id: 4, school: "Shorter University", state: "GA", division: "Division II", conference: "Gulf South", city: "Rome", coordinator: "(706) 291-2121", email: "recruiting@shorter.edu", dEnd: "Coach Brian Elmore", dEndEmail: "belmore@shorter.edu", status: "none" },
+      { id: 5, school: "West Alabama University", state: "AL", division: "Division II", conference: "Gulf South", city: "Livingston", coordinator: "(205) 652-3400", email: "football@uwa.edu", dEnd: "Coach Jalen Moore", dEndEmail: "jmoore@uwa.edu", status: "none" },
+      { id: 6, school: "North Alabama University", state: "AL", division: "Division II", conference: "Gulf South", city: "Florence", coordinator: "(256) 765-4400", email: "recruiting@una.edu", dEnd: "Coach Roderick Simms", dEndEmail: "rsimms@una.edu", status: "none" },
+      { id: 7, school: "Mississippi College", state: "MS", division: "Division II", conference: "Gulf South", city: "Clinton", coordinator: "(601) 925-3000", email: "athletics@mc.edu", dEnd: "Coach Anthony Ware", dEndEmail: "aware@mc.edu", status: "none" },
+      { id: 8, school: "Henderson State University", state: "AR", division: "Division II", conference: "Great American", city: "Arkadelphia", coordinator: "(870) 230-5000", email: "football@hsu.edu", dEnd: "Coach Travis Benson", dEndEmail: "tbenson@hsu.edu", status: "none" },
+      { id: 9, school: "Ouachita Baptist University", state: "AR", division: "Division II", conference: "Great American", city: "Arkadelphia", coordinator: "(870) 245-5000", email: "recruiting@obu.edu", dEnd: "Coach Kendall Foster", dEndEmail: "kfoster@obu.edu", status: "none" },
+      { id: 10, school: "Southeastern Oklahoma State", state: "OK", division: "Division II", conference: "Great American", city: "Durant", coordinator: "(580) 745-2000", email: "athletics@se.edu", dEnd: "Coach Darius Holt", dEndEmail: "dholt@se.edu", status: "none" },
+      { id: 11, school: "Southern Arkansas University", state: "AR", division: "Division II", conference: "Great American", city: "Magnolia", coordinator: "(870) 235-4000", email: "football@saumag.edu", dEnd: "Coach Marcus Pryor", dEndEmail: "mpryor@saumag.edu", status: "none" },
+      { id: 12, school: "Arkansas Tech University", state: "AR", division: "Division II", conference: "Great American", city: "Russellville", coordinator: "(479) 968-0272", email: "recruiting@atu.edu", dEnd: "Coach Calvin Reed", dEndEmail: "creed@atu.edu", status: "none" },
+      { id: 13, school: "Northwestern Oklahoma State", state: "OK", division: "Division II", conference: "Great American", city: "Alva", coordinator: "(580) 327-1700", email: "athletics@nwosu.edu", dEnd: "Coach Devon Watts", dEndEmail: "dwatts@nwosu.edu", status: "none" },
+      { id: 14, school: "Harding University", state: "AR", division: "Division II", conference: "Great American", city: "Searcy", coordinator: "(501) 279-4000", email: "football@harding.edu", dEnd: "Coach Elijah Cross", dEndEmail: "ecross@harding.edu", status: "none" },
+      { id: 15, school: "Angelo State University", state: "TX", division: "Division II", conference: "Lone Star", city: "San Angelo", coordinator: "(325) 942-2555", email: "recruiting@angelo.edu", dEnd: "Coach Quinton Bates", dEndEmail: "qbates@angelo.edu", status: "none" },
+      { id: 16, school: "Tarleton State University", state: "TX", division: "Division II", conference: "Lone Star", city: "Stephenville", coordinator: "(254) 968-9100", email: "football@tarleton.edu", dEnd: "Coach Jerome Vance", dEndEmail: "jvance@tarleton.edu", status: "none" },
+      { id: 17, school: "Texas A&M Commerce", state: "TX", division: "Division II", conference: "Lone Star", city: "Commerce", coordinator: "(903) 886-5000", email: "recruiting@tamuc.edu", dEnd: "Coach Marlon Hayes", dEndEmail: "mhayes@tamuc.edu", status: "none" },
+      { id: 18, school: "Midwestern State University", state: "TX", division: "Division II", conference: "Lone Star", city: "Wichita Falls", coordinator: "(940) 397-4000", email: "athletics@mwsu.edu", dEnd: "Coach Stevie Okafor", dEndEmail: "sokafor@mwsu.edu", status: "none" },
+      { id: 19, school: "Texas A&M Kingsville", state: "TX", division: "Division II", conference: "Lone Star", city: "Kingsville", coordinator: "(361) 593-2111", email: "football@tamuk.edu", dEnd: "Coach Terrell Dixon", dEndEmail: "tdixon@tamuk.edu", status: "none" },
+      { id: 20, school: "West Texas A&M University", state: "TX", division: "Division II", conference: "Lone Star", city: "Canyon", coordinator: "(806) 651-2000", email: "recruiting@wtamu.edu", dEnd: "Coach Patrick Stone", dEndEmail: "pstone@wtamu.edu", status: "none" },
+      { id: 21, school: "Nicholls State University", state: "LA", division: "Division I (FCS)", conference: "Southland", city: "Thibodaux", coordinator: "(985) 448-4696", email: "football@nicholls.edu", dEnd: "Coach Damien Charles", dEndEmail: "dcharles@nicholls.edu", status: "none" },
+      { id: 22, school: "Southeastern Louisiana Univ.", state: "LA", division: "Division I (FCS)", conference: "Southland", city: "Hammond", coordinator: "(985) 549-5100", email: "recruiting@southeastern.edu", dEnd: "Coach Reggie Tatum", dEndEmail: "rtatum@southeastern.edu", status: "none" },
+      { id: 23, school: "McNeese State University", state: "LA", division: "Division I (FCS)", conference: "Southland", city: "Lake Charles", coordinator: "(337) 475-5428", email: "athletics@mcneese.edu", dEnd: "Coach Samuel Broussard", dEndEmail: "sbroussard@mcneese.edu", status: "none" },
+      { id: 24, school: "Incarnate Word University", state: "TX", division: "Division I (FCS)", conference: "Southland", city: "San Antonio", coordinator: "(210) 829-6000", email: "football@uiwtx.edu", dEnd: "Coach Victor Salinas", dEndEmail: "vsalinas@uiwtx.edu", status: "none" },
+      { id: 25, school: "Houston Christian University", state: "TX", division: "Division I (FCS)", conference: "Southland", city: "Houston", coordinator: "(281) 649-3000", email: "recruiting@hbu.edu", dEnd: "Coach Nate Greer", dEndEmail: "ngreer@hbu.edu", status: "none" },
+      { id: 26, school: "Lamar University", state: "TX", division: "Division I (FCS)", conference: "Southland", city: "Beaumont", coordinator: "(409) 880-7011", email: "football@lamar.edu", dEnd: "Coach Andre Pettis", dEndEmail: "apettis@lamar.edu", status: "none" },
+      { id: 27, school: "Northwestern State University", state: "LA", division: "Division I (FCS)", conference: "Southland", city: "Natchitoches", coordinator: "(318) 357-6467", email: "athletics@nsula.edu", dEnd: "Coach Deon Randall", dEndEmail: "drandall@nsula.edu", status: "none" },
+      { id: 28, school: "Tennessee State University", state: "TN", division: "Division I (FCS)", conference: "Ohio Valley", city: "Nashville", coordinator: "(615) 963-5981", email: "football@tnstate.edu", dEnd: "Coach Javon Merritt", dEndEmail: "jmerritt@tnstate.edu", status: "none" },
+      { id: 29, school: "Tennessee Tech University", state: "TN", division: "Division I (FCS)", conference: "Ohio Valley", city: "Cookeville", coordinator: "(931) 372-3940", email: "recruiting@tntech.edu", dEnd: "Coach Curtis Blanchard", dEndEmail: "cblanchard@tntech.edu", status: "none" },
+      { id: 30, school: "Austin Peay State University", state: "TN", division: "Division I (FCS)", conference: "Ohio Valley", city: "Clarksville", coordinator: "(931) 221-7904", email: "football@apsu.edu", dEnd: "Coach Malik Washington", dEndEmail: "mwashington@apsu.edu", status: "none" }
+    ];
+
+    let currentFilter = "all";
+    let currentSearch = "";
+    let expandedRowId = null;
+
+    function renderApp() {
+      calculateMetrics();
+      renderTable();
+    }
+
+    function calculateMetrics() {
+      document.getElementById('count-all').innerText = schools.length;
+      document.getElementById('count-offered').innerText = schools.filter(s => s.status === 'offered').length;
+      document.getElementById('count-responded').innerText = schools.filter(s => s.status === 'responded').length;
+      document.getElementById('count-ghosted').innerText = schools.filter(s => s.status === 'ghosted').length;
+      document.getElementById('count-ignored').innerText = schools.filter(s => s.status === 'ignored').length;
+      
+      // Update Filter button count labels
+      document.getElementById('btn-filter-all').innerText = `All (${schools.length})`;
+      document.getElementById('btn-filter-none').innerText = `No Status (${schools.filter(s => s.status === 'none').length})`;
+      document.getElementById('btn-filter-offered').innerText = `Offered (${schools.filter(s => s.status === 'offered').length})`;
+      document.getElementById('btn-filter-responded').innerText = `Responded (${schools.filter(s => s.status === 'responded').length})`;
+      document.getElementById('btn-filter-ghosted').innerText = `Ghosted (${schools.filter(s => s.status === 'ghosted').length})`;
+      document.getElementById('btn-filter-ignored').innerText = `Ignored (${schools.filter(s => s.status === 'ignored').length})`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tracker-table-body');
+      tbody.innerHTML = "";
+
+      const filtered = schools.filter(s => {
+        const matchFilter = currentFilter === "all" || s.status === currentFilter;
+        const matchSearch = currentSearch === "" ||
+          s.school.toLowerCase().includes(currentSearch.toLowerCase()) ||
+          s.state.toLowerCase().includes(currentSearch.toLowerCase()) ||
+          s.conference.toLowerCase().includes(currentSearch.toLowerCase());
+        return matchFilter && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        document.getElementById('empty-state').style.display = "block";
+        return;
+      } else {
+        document.getElementById('empty-state').style.display = "none";
+      }
+
+      filtered.forEach((s, i) => {
+        const isExpanded = expandedRowId === s.id;
+        const divBadgeClass = s.division === "Division II" ? "badge-div2" : "badge-div1";
+        const rowBg = i % 2 === 0 ? "transparent" : "rgba(255,255,255,0.018)";
+
+        // Build Data Base Row
+        const mainTr = document.createElement('tr');
+        mainTr.className = "school-row";
+        mainTr.style.background = rowBg;
+        mainTr.onclick = () => toggleRowExpand(s.id);
+
+        mainTr.innerHTML = `
+          <td style="color:#333; font-size:12px; font-weight:700; width:32px;">${s.id}</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div>
+                <div style="font-weight:700; font-size:14px; color:#e8e8f0; letter-spacing:0.2px;">${s.school}</div>
+                <div style="font-size:11px; color:#444; margin-top:1px; font-family:'Barlow', sans-serif;">${s.city || 'Unknown City'}</div>
+              </div>
+              <div style="font-size:10px; color:#333; margin-left:4px;">${isExpanded ? '▲' : '▼'}</div>
+            </div>
+          </td>
+          <td><span class="badge-state">${s.state || '--'}</span></td>
+          <td><span class="${divBadgeClass}">${s.division}</span></td>
+          <td style="color:#666; font-size:13px; font-family:'Barlow', sans-serif;">${s.conference || '--'}</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="color:#00c896; font-family:'Barlow', sans-serif; font-size:12px;">${s.coordinator || 'No Phone'}</span>
+              ${s.coordinator ? `<button class="copy-btn" onclick="evtCopy(event, '${s.coordinator}', 'ph-${s.id}')" id="ph-${s.id}">copy</button>` : ''}
+            </div>
+          </td>
+          <td onclick="event.stopPropagation()">
+            <div style="display:flex; align-items:center; gap:6px;">
+              ${s.email ? `<a href="mailto:${s.email}" class="email-link">${s.email}</a>` : `<span style="color:#444; font-size:12px;">No Email</span>`}
+              ${s.email ? `<button class="copy-btn" onclick="evtCopy(event, '${s.email}', 'em-${s.id}')" id="em-${s.id}">copy</button>` : ''}
+            </div>
+          </td>
+          <td style="color:#b8b8d0; font-family:'Barlow', sans-serif; font-size:12px;">${s.dEnd}</td>
+          <td onclick="event.stopPropagation()">
+            <div style="display:flex; align-items:center; gap:6px;">
+              ${s.dEndEmail ? `<a href="mailto:${s.dEndEmail}" class="email-link" style="color:#f5a623;">${s.dEndEmail}</a>` : `<span style="color:#444; font-size:12px;">No Email</span>`}
+              ${s.dEndEmail ? `<button class="copy-btn" onclick="evtCopy(event, '${s.dEndEmail}', 'de-${s.id}')" id="de-${s.id}">copy</button>` : ''}
+            </div>
+          </td>
+          <td onclick="event.stopPropagation()">
+            <div class="status-btn-group">
+              ${['ignored', 'responded', 'offered', 'ghosted'].map(statusKey => {
+                const cfg = STATUS_CONFIG[statusKey];
+                const isActive = s.status === statusKey;
+                return `
+                  <button class="status-btn" 
+                    style="background:${isActive ? cfg.color : 'transparent'}; color:${isActive ? cfg.text : '#444'}; border-color:${isActive ? cfg.color : '#222'}"
+                    onclick="updateSchoolStatus(${s.id}, '${statusKey}', ${isActive})">
+                    ${cfg.label}
+                  </button>`;
+              }).join('')}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(mainTr);
+
+        // Build Expansion Template Content Row if matching
+        if (isExpanded) {
+          const expTr = document.createElement('tr');
+          expTr.style.display = "table-row";
+          
+          const coachCleanName = s.dEnd.replace("Coach ", "");
+          const templateRawText = `Subject: Prospect Inquiry – [Your Name] | Defensive End | 2025\n\nCoach ${coachCleanName},\n\nMy name is [Your Name], I'm a 2025 senior defensive end from [Your High School] in [City, State]. I had [X sacks / X TFLs] this past season and I'm actively looking for the right program to continue my career.\n\nI believe my game is a strong fit for what ${s.school} is building. Here is my Hudl film: [Your Hudl Link]\n\nI would love the opportunity to get on a call and learn more about your program.\n\n[Your Name] | [Height/Weight] | [40 Time] | [Phone]`;
+
+          expTr.innerHTML = `
+            <td colSpan="10" style="padding:0; border-bottom:1px solid rgba(255,255,255,0.06);">
+              <div class="expand-inner">
+                <div style="font-size:11px; letter-spacing:2px; color:#00b4ff; font-weight:700; margin-bottom:12px;">✉️ QUICK EMAIL TEMPLATE — ${s.school.toUpperCase()}</div>
+                <div class="tpl-box">
+                  <div style="color:#555; font-size:11px; margin-bottom:8px; letter-spacing:1px;">SUBJECT: Prospect Inquiry – [Your Name] | Defensive End | 2025</div>
+                  <div>Coach ${coachCleanName},</div><br>
+                  <div>My name is [Your Name], I'm a 2025 senior defensive end from [Your High School] in [City, State]. I had [X sacks / X TFLs] this past season and I'm actively looking for the right program to continue my career.</div><br>
+                  <div>I believe my game is a strong fit for what ${s.school} is building. Here is my Hudl film: [Your Hudl Link]</div><br>
+                  <div>I would love the opportunity to get on a call and learn more about your program.</div><br>
+                  <div>[Your Name] | [Height/Weight] | [40 Time] | [Phone]</div>
+                  <button class="copy-btn" style="position:absolute; top:12px; right:12px;" onclick="copyTemplateText(this, \`${templateRawText.replace(/`/g, '\\`').replace(/\n/g, '\\n')}\`)">copy template</button>
+                </div>
+                <div style="margin-top:10px; font-size:11px; color:#444; font-family:'Barlow', sans-serif;">
+                  💡 Send to D-End coach first: <span style="color:#f5a623;">${s.dEndEmail || 'N/A'}</span> — then CC recruiting coordinator: <span style="color:#00c896;">${s.email || 'N/A'}</span>
+                </div>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(expTr);
+        }
+      });
+    }
+
+    // App State Handlers
+    function toggleFormPanel() {
+      const panel = document.getElementById('new-school-form');
+      const btn = document.getElementById('toggle-form-btn');
+      if (panel.style.display === "grid") {
+        panel.style.display = "none";
+        btn.innerText = "＋ ADD NEW TARGET PROGRAM";
+        btn.style.background = "#00c896";
+      } else {
+        panel.style.display = "grid";
+        btn.innerText = "✕ CLOSE FORM PANEL";
+        btn.style.background = "#ff4444";
+      }
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const schoolName = document.getElementById('form-school').value.trim();
+      if (!schoolName) return;
+
+      let dEndInput = document.getElementById('form-dend').value;
+      if (dEndInput && !dEndInput.startsWith("Coach ")) {
+        dEndInput = "Coach " + dEndInput;
+      } else if (!dEndInput) {
+        dEndInput = "Coach Unknown";
+      }
+
+      const freshSchool = {
+        id: schools.length + 1,
+        school: schoolName,
+        city: document.getElementById('form-city').value,
+        state: document.getElementById('form-state').value.toUpperCase(),
+        division: document.getElementById('form-division').value,
+        conference: document.getElementById('form-conference').value,
+        coordinator: document.getElementById('form-coordinator').value,
+        email: document.getElementById('form-email').value,
+        dEnd: dEndInput,
+        dEndEmail: document.getElementById('form-dendemail').value,
+        status: "none"
+      };
+
+      schools.push(freshSchool);
+      document.getElementById('new-school-form').reset();
+      toggleFormPanel();
+      renderApp();
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      const chips = document.querySelectorAll('.filter-chip');
+      chips.forEach(c => c.classList.remove('active'));
+      document.getElementById(`btn-filter-${filterKey}`).classList.add('active');
+      renderApp();
+    }
+
+    function handleSearch(val) {
+      currentSearch = val;
+      renderTable();
+    }
+
+    function toggleRowExpand(id) {
+      expandedRowId = expandedRowId === id ? null : id;
+      renderTable();
+    }
+
+    function updateSchoolStatus(id, statusKey, isActive) {
+      schools = schools.map(s => s.id === id ? { ...s, status: isActive ? 'none' : statusKey } : s);
+      renderApp();
+    }
+
+    // Utility Clamping Actions
+    function evtCopy(e, text, targetId) {
+      e.stopPropagation();
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById(targetId);
+        btn.innerText = "✓";
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = "copy";
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+
+    function copyTemplateText(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.innerText = "✓ Copied!";
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = "copy template";
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+
+    // Initialize App Bundle
+    renderApp();
+  </script>
+</body>
+</html>
